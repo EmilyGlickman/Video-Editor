@@ -11,7 +11,6 @@
 #include "graphics/ShaderProgram.h"
 #include "ui/Button.h"
 #include "ui/IconButton.h"
-#include "filters/ThresholdFilter.h"
 
 #include <fstream>
 #include <iostream>
@@ -24,7 +23,7 @@
 
 namespace csci3081 {
 
-Application::Application() : blank(10,10) {
+Application::Application() : blank(10,10), lowFilter(0.25*255) {
 
   glfwInit();
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -120,8 +119,7 @@ void Application::addFilters() {
   filterPanel->addTextButton("Low", [this]() {
     // Calculate a low threshold
     Track* track = this->timeline->getTrack(this->trackSelected);
-    static ThresholdFilter lowFilter(0.25*255);
-    track->setFilter(lowFilter);
+    track->setFilter(this->lowFilter);
     this->updateFilters();
   });
 
@@ -135,6 +133,9 @@ void Application::addFilters() {
 
   filterPanel->addTextButton("Red", [this]() {
     // Only show the red channel
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    track->setFilter(this->redFilter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Chroma", [this]() {

@@ -14,7 +14,6 @@ public:
   void setThreshold(int threshold) { thresholdValue = threshold; }
 
   std::string GetGPUCode() const { 
-    std::cout << "Get upsdf th" << std::endl;
     float val = 1.0 * thresholdValue / 255.0;
     
     std::string code = 

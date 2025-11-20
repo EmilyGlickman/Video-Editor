@@ -14,6 +14,8 @@
 #include "timeline/Timeline.h"
 #include <chrono>
 #include <vector>
+#include "filters/ThresholdFilter.h"
+#include "filters/RedFilter.h"
 
 namespace csci3081 {
 
@@ -80,6 +82,10 @@ private:
   std::chrono::steady_clock::time_point startPlayTime;
   int64_t current_pts = 0;
   double frame_rate = 30.0; // Default frame rate
+
+  // Filters
+  ThresholdFilter lowFilter;
+  RedFilter redFilter;
 };
 
 } // namespace csci3081
