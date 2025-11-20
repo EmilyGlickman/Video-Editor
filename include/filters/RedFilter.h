@@ -7,7 +7,7 @@ namespace csci3081 {
 
 class RedFilter : public SimpleFilter {
 protected:
-  virtual Color applyAtPixel(const Color& color) override {
+  virtual Color applyAtPixel(const Color& color) const override {
     return Color(color.red(), 0, 0, color.alpha());
   }
 };

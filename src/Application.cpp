@@ -11,6 +11,7 @@
 #include "graphics/ShaderProgram.h"
 #include "ui/Button.h"
 #include "ui/IconButton.h"
+#include "filters/ThresholdFilter.h"
 
 #include <fstream>
 #include <iostream>
@@ -83,11 +84,13 @@ void Application::addFilters() {
   // * aggregateColor - the color (RGBA) that has been aggregated from all previous tracks (See Bright filter)
   // * trackColor -  the color (RGBA) of the current track texture (See Low threshold filter)
 
+  
+
   filterPanel->addTextButton("None", [this]() {
     // Reset the filter
-    std::string code = "";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    track->setFilter(NoFilter::instance());
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Bright", [this]() {
@@ -95,27 +98,31 @@ void Application::addFilters() {
     std::string code =
     "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
     "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("Gradient", [this]() {
     // Draw a color gradient
     std::string code =
     "trackColor *= vec4(pos.x , pos.y, time, 1.0);\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static GpuOnlyFilter filter(code);
+    track->setFilter(filter);
+    this->updateFilters();
   });
 
 
   filterPanel->addTextButton("Low", [this]() {
     // Calculate a low threshold
-    std::string code =
-    "if (trackColor.r < 0.25) {\n"
-    "   trackColor = vec4(0, 0, 0, 0);\n"
-    "}\n";
-    this->trackFilters[this->trackSelected] = code;
-    this->trackShader->update(this->trackFilters);
+    Track* track = this->timeline->getTrack(this->trackSelected);
+    static ThresholdFilter lowFilter(0.25*255);
+    track->setFilter(lowFilter);
+    this->updateFilters();
   });
 
   filterPanel->addTextButton("High", [this]() {
@@ -147,6 +154,15 @@ void Application::addFilters() {
   });
 }
 
+void Application::updateFilters() {
+    std::vector<std::string> trackFilters;
+    for (int i = 0; i < this->timeline->getTrackCount(); i++) {
+      Track* track = this->timeline->getTrack(i);
+      trackFilters.push_back(track->getFilter().GetGPUCode());
+    }
+    this->trackShader->update(trackFilters);
+}
+
 int Application::run(int argc, char *argv[]) {
 
   // --------------------------------------------------------------------
@@ -176,7 +192,6 @@ int Application::run(int argc, char *argv[]) {
   timeline = new Timeline();
   trackSelected = timeline->addTrack("Video Layer 1");
   this->trackTextures.push_back(new Texture(blank));
-  this->trackFilters.push_back("");
 
   std::cout << "Timeline created with " << timeline->getTrackCount() << " track(s)" << std::endl;
 
@@ -406,9 +421,8 @@ int Application::run(int argc, char *argv[]) {
               << ", now using track " << trackSelected << std::endl;
 
     this->trackTextures.push_back(new Texture(blank));
-    this->trackFilters.push_back("");
     this->video->setTextures(trackTextures);
-    this->trackShader->update(this->trackFilters);
+    this->updateFilters();
   });
 
   trackActionsPanel->addTextButton("X Clear All", [this]() {
@@ -423,10 +437,8 @@ int Application::run(int argc, char *argv[]) {
 
     this->trackTextures.clear();
     this->trackTextures.push_back(new Texture(blank));
-    this->trackFilters.clear();
-    this->trackFilters.push_back("");
     this->video->setTextures(trackTextures);
-    this->trackShader->update(this->trackFilters);
+    this->updateFilters();
   });
 
   trackActionsPanel->addTextButton("< Prev Track", [this]() {
@@ -500,7 +512,7 @@ int Application::run(int argc, char *argv[]) {
   const Image &image = assets[0]->getFrame();
   //Texture videoTexture(image);
   trackShader = new TrackShader();
-  trackShader->update(trackFilters);
+  updateFilters();
   video = new Glyph(VIEWPORT_X, TITLE_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT, trackShader);
   video->setTextures(trackTextures);
   //video.addTexture(videoTexture);

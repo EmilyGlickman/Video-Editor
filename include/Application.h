@@ -28,6 +28,7 @@ public:
   void onMouseClick(int button, int action, int mods);
 
   void addFilters();
+  void updateFilters();
 
 private:
   Window *window;
@@ -35,7 +36,6 @@ private:
   std::vector<Glyph *> labels;
   IAssetFactory *assetFactory;
   std::vector<Texture*> trackTextures;
-  std::vector<std::string> trackFilters;
   Glyph* video;
   Image blank;
   TrackShader* trackShader;
