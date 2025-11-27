@@ -17,76 +17,79 @@
 #include "filters/ThresholdFilter.h"
 #include "filters/RedFilter.h"
 
-namespace csci3081 {
+namespace csci3081
+{
 
-class Application : public IWindowObserver {
-public:
-  Application();
-  ~Application();
+  class Application : public IWindowObserver
+  {
+  public:
+    Application();
+    ~Application();
 
-  int run(int argc, char *argv[]);
-  void onResize(float width, float height) {}
-  void onMouseMove(float x, float y);
-  void onMouseClick(int button, int action, int mods);
+    int run(int argc, char *argv[]);
+    void onResize(float width, float height) {}
+    void onMouseMove(float x, float y);
+    void onMouseClick(int button, int action, int mods);
 
-  void addFilters();
-  void updateFilters();
+    void addFilters();
+    void updateFilters();
 
-private:
-  Window *window;
-  std::vector<Button *> buttons;
-  std::vector<Glyph *> labels;
-  IAssetFactory *assetFactory;
-  std::vector<Texture*> trackTextures;
-  Glyph* video;
-  Image blank;
-  TrackShader* trackShader;
+  private:
+    Window *window;
+    std::vector<Button *> buttons;
+    std::vector<Glyph *> labels;
+    IAssetFactory *assetFactory;
+    std::vector<Texture *> trackTextures;
+    Glyph *video;
+    Image blank;
+    TrackShader *trackShader;
 
-  // Assets loaded from command line
-  std::vector<IAsset*> assets;
+    // Assets loaded from command line
+    std::vector<IAsset *> assets;
 
-  // Selection state
-  int assetSelected = -1;      // Index of selected asset (-1 = none)
-  int trackSelected = 0;       // Index of selected track
-  int entrySelected = -1;      // Index of selected entry in track (-1 = none)
+    // Selection state
+    int assetSelected = -1; // Index of selected asset (-1 = none)
+    int trackSelected = 0;  // Index of selected track
+    int entrySelected = -1; // Index of selected entry in track (-1 = none)
 
-  // Drag state for moving timeline entries
-  bool isDraggingEntry = false;
-  double dragStartTime = 0.0;  // Original start time of entry being dragged
-  double dragStartX = 0.0;     // Mouse X position when drag started
+    // Drag state for moving timeline entries
+    bool isDraggingEntry = false;
+    double dragStartTime = 0.0; // Original start time of entry being dragged
+    double dragStartX = 0.0;    // Mouse X position when drag started
 
-  // Resize state for adjusting entry duration
-  bool isResizingEntry = false;
-  double resizeStartDuration = 0.0;  // Original duration of entry being resized
+    // Resize state for adjusting entry duration
+    bool isResizingEntry = false;
+    double resizeStartDuration = 0.0; // Original duration of entry being resized
 
-  // Timeline system
-  Timeline* timeline;
+    // Timeline system
+    Timeline *timeline;
 
-  // New UI components
-  ButtonPanel* assetActionsPanel;
-  ButtonPanel* trackActionsPanel;
-  ButtonPanel* filterPanel;
-  TrackVisualization* trackVisualization;
+    // New UI components
+    ButtonPanel *assetActionsPanel;
+    ButtonPanel *trackActionsPanel;
+    ButtonPanel *filterPanel;
+    TrackVisualization *trackVisualization;
 
-  // Export menu (MVC pattern)
-  ExportFacade* exportFacade;
-  ExportMenuModel* exportMenuModel;
-  ExportMenuView* exportMenuView;
-  ExportMenuController* exportMenuController;
+    // Export menu (MVC pattern)
+    ExportFacade *exportFacade;
+    ExportMenuModel *exportMenuModel;
+    ExportMenuView *exportMenuView;
+    ExportMenuController *exportMenuController;
 
-  // Video playback members
-  VideoReaderState video_state;
-  Image *video_frame;
-  bool video_loaded = false;
-  bool is_playing = false;
-  std::chrono::steady_clock::time_point startPlayTime;
-  int64_t current_pts = 0;
-  double frame_rate = 30.0; // Default frame rate
+    // Video playback members
+    VideoReaderState video_state;
+    Image *video_frame;
+    bool video_loaded = false;
+    bool is_playing = false;
+    std::chrono::steady_clock::time_point startPlayTime;
+    int64_t current_pts = 0;
+    double frame_rate = 30.0; // Default frame rate
 
-  // Filters
-  ThresholdFilter lowFilter;
-  RedFilter redFilter;
-};
+    // Filters
+    ThresholdFilter lowFilter;
+    ThresholdFilter highFilter;
+    RedFilter redFilter;
+  };
 
 } // namespace csci3081
 
