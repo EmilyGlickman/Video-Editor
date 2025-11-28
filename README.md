@@ -1,4 +1,4 @@
-# Team Members: Emily Glickman, Noah Schulz, Krishna Mayurkumar Ravat
+# Team Members: Emily Glickman, Noah Schulz, Krishna Mayurkumar Ravat, Kyle Weatherly
 
 # VideoEditor - Multi-Track Video Editing Application
 
