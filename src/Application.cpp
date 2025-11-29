@@ -90,81 +90,93 @@ namespace csci3081
     // * aggregateColor - the color (RGBA) that has been aggregated from all previous tracks (See Bright filter)
     // * trackColor -  the color (RGBA) of the current track texture (See Low threshold filter)
 
-    filterPanel->addTextButton("None", [this]()
-                               {
-    // Reset the filter
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(NoFilter::instance());
-    this->updateFilters(); });
+    filterPanel->addTextButton("None", [this]() {
+      // Reset the filter
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      track->setFilter(NoFilter::instance());
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Bright", [this]()
-                               {
-    // Calculate brighten the entire image
-    std::string code =
-    "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
-    "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
+    filterPanel->addTextButton("Bright", [this]() {
+      // Calculate brighten the entire image
+      std::string code =
+      "aggregateColor *= vec4(2.0, 2.0, 2.0, 1);\n"
+      "trackColor *= vec4(2.0, 2.0, 2.0, 1);\n";
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    static GpuOnlyFilter filter(code);
-    track->setFilter(filter);
-    this->updateFilters(); });
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      static GpuOnlyFilter filter(code);
+      track->setFilter(filter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Gradient", [this]()
-                               {
-    // Draw a color gradient
-    std::string code =
-    "trackColor *= vec4(pos.x , pos.y, time, 1.0);\n";
+    filterPanel->addTextButton("Gradient", [this]() {
+      // Draw a color gradient
+      std::string code =
+      "trackColor *= vec4(pos.x , pos.y, time, 1.0);\n";
 
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    static GpuOnlyFilter filter(code);
-    track->setFilter(filter);
-    this->updateFilters(); });
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      static GpuOnlyFilter filter(code);
+      track->setFilter(filter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Low", [this]()
-                               {
-    // Calculate a low threshold
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->lowFilter);
-    this->updateFilters(); });
+    filterPanel->addTextButton("Low", [this]() {
+      // Calculate a low threshold
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      track->setFilter(this->lowFilter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("High", [this]()
-                               {
-    // Calculate a high threshold
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->highFilter);
-    this->updateFilters(); });
+    filterPanel->addTextButton("High", [this]() {
+      // Calculate a high threshold
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      track->setFilter(this->highFilter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Greyscale", [this]()
-                               {
-                                 // Greyscale the image
-                               });
+    filterPanel->addTextButton("Greyscale", [this]() {
+      // Greyscale the image
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      track->setFilter(this->greyscaleFilter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Red", [this]()
-                               {
-    // Only show the red channel
-    Track* track = this->timeline->getTrack(this->trackSelected);
-    track->setFilter(this->redFilter);
-    this->updateFilters(); });
+    filterPanel->addTextButton("Red", [this]() {
+      // Only show the red channel
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      track->setFilter(this->redFilter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Chroma", [this]()
-                               {
-                                 // Green screen effect
-                               });
+    filterPanel->addTextButton("Chroma", [this]() {
+      // Green screen effect
+    });
 
-    filterPanel->addTextButton("Circle", [this]()
-                               {
-                                 // Set the transparency the the trackColor to 0 if it is outside of the circle
-                               });
+    filterPanel->addTextButton("Circle", [this]() {
+      // Set the transparency the the trackColor to 0 if it is outside of the circle
+      std::string code =
+      "trackColor *= vec4(1.0, 1.0, 1.0, pos.x * pos.x + pos.y * pos.y > 100 * 100 ? 0 : 1);\n";
 
-    filterPanel->addTextButton("Disolve", [this]()
-                               {
-                                 // Set the transparency of the trackColor to disolve over time
-                               });
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      static GpuOnlyFilter filter(code);
+      track->setFilter(filter);
+      this->updateFilters();
+    });
 
-    filterPanel->addTextButton("Special", [this]()
-                               {
-                                 // Come up with your own filter.
-                               });
+    filterPanel->addTextButton("Disolve", [this]() {
+      // Set the transparency of the trackColor to disolve over time
+      std::string code =
+      "trackColor *= vec4(time, time, time, 1.0);\n";
+
+      Track* track = this->timeline->getTrack(this->trackSelected);
+      static GpuOnlyFilter filter(code);
+      track->setFilter(filter);
+      this->updateFilters();
+    });
+
+    filterPanel->addTextButton("Special", [this]() {
+      // Come up with your own filter.
+    });
   }
 
   void Application::updateFilters()

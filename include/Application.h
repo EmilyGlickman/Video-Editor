@@ -16,6 +16,7 @@
 #include <vector>
 #include "filters/ThresholdFilter.h"
 #include "filters/RedFilter.h"
+#include "filters/GreyscaleFilter.h"
 
 namespace csci3081
 {
@@ -89,6 +90,7 @@ namespace csci3081
     ThresholdFilter lowFilter;
     ThresholdFilter highFilter;
     RedFilter redFilter;
+    GreyscaleFilter greyscaleFilter;
   };
 
 } // namespace csci3081
